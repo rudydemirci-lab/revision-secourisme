@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision PSC · SC1</title>
+<meta name="claude:search" content="Application de révision pour formateur secourisme : fiches PSC (Premiers Secours Citoyen) et SC1 (Sauvetage au Combat niveau 1), QCM corrigés, cartes mémoire et scénarios d'évaluation avec grille à cocher. Interface claire rouge et brun coyote, suivi de progression et des erreurs à revoir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un outil de formateur, net et opérationnel, comme un carnet de secouriste plastifié.
+   IDEA: la fiche réflexe plastifiée de la TIC : onglets de couleur, lettres-repères, cases à cocher.
+   PICTURE: l'outil lui-même : tableau de bord de progression puis quiz, cartes et grilles.
+   COLOUR and TYPE: blanc, encre, rouge secours (PSC), brun coyote (SC1) ; Barlow Condensed + Barlow.
+   LAYOUT: barre d'onglets, une colonne de travail jusqu'à 1100px, grilles de modules qui s'empilent sur mobile. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--panel:light-dark(#f2f3f5,#1a1d23);--line:light-dark(#dfe2e7,#2c3038);--ink:light-dark(#121418,#eceef2);--mut:light-dark(#5b626e,#9aa1ad);--psc:light-dark(#cf1f2e,#ff5a66);--sc1:light-dark(#8a6536,#d0a86f);--ok:light-dark(#18794e,#4cc38a);--ko:light-dark(#c4320a,#ff7a50);--acc:var(--psc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:30px}h3{font-size:21px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.r{background:var(--psc);border-color:var(--psc);color:#fff}
+.btn.c{background:var(--sc1);border-color:var(--sc1);color:#fff}
+.tag{display:inline-block;font:700 13px/1 "Barlow Condensed",sans-serif;padding:5px 8px;border-radius:5px;color:#fff;letter-spacing:.02em}
+.tag.PSC{background:var(--psc)}.tag.SC1{background:var(--sc1)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.logo svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--mut);font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--panel);color:var(--ink)}
+@media(max-width:700px){.hd{flex-wrap:wrap;gap:0;padding-top:8px}nav{margin-left:0;width:100%}nav a{padding:10px 10px}.logo{font-size:20px}}
+</style>
+<header><div class="wrap hd">
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="var(--psc)"/><path d="M12 6h6v6h6v6h-6v6h-6v-6H6v-6h6z" fill="#fff"/></svg>Révision PSC · SC1</div>
+  <nav id="nav">
+    <a href="#accueil">Accueil</a><a href="#fiches">Fiches</a><a href="#quiz">Quiz</a><a href="#cartes">Cartes</a><a href="#scenarios">Scénarios</a>
+  </nav>
+</div></header>
+
+<style>
+main{padding:28px 0 60px}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:26px}
+.hero p{margin:10px 0 0;max-width:56ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mod{display:flex;flex-direction:column;gap:10px;text-align:left;padding:16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);min-height:150px}
+.mod:hover{border-color:var(--ink)}
+.mod .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mod p{margin:0;font-size:15px;color:var(--mut);flex:1}
+.mod .st{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 12px;flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-accueil">
+  <div class="hero">
+    <div>
+      <h1>Ta séance de recyclage, révisée de A à Z</h1>
+      <p class="mut">Fiches tirées de tes diapos PSC et SC1 2025, de l'aide-mémoire SC1 et du référentiel technique SSA. Quiz corrigés, cartes mémoire et grilles d'évaluation des stagiaires.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="quick">
+    <button class="btn p" data-go="quick">Quiz express · 10 questions</button>
+    <button class="btn" data-go="errors">Revoir mes erreurs</button>
+    <button class="btn" data-go="cards">Cartes mémoire</button>
+  </div>
+  <div class="sech"><h2>Premiers Secours Citoyen</h2><span class="mut small">Progression = bonnes réponses / questions du module</span></div>
+  <div class="grid" id="home-PSC"></div>
+  <div class="sech"><h2>Sauvetage au combat · niveau 1</h2><span class="mut small">SAFE · MARCHE · RYAN</span></div>
+  <div class="grid" id="home-SC1"></div>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 18px}
+.chip{min-height:40px;padding:8px 14px;border-radius:30px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 220px;min-height:44px;font-size:16px;padding:8px 14px;border-radius:30px;border:1.5px solid var(--line);background:var(--bg)}
+.fiche{border-top:6px solid var(--acc);padding-top:18px}
+.fiche .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.fiche .back{margin-bottom:16px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}
+.blk{background:var(--panel);border-radius:14px;padding:16px 18px}
+.blk h3{margin-bottom:8px}
+.blk ul{margin:0;padding-left:20px}.blk li{margin:5px 0}
+.blk.trap{background:transparent;border:2px dashed var(--ko)}
+.blk.trap h3{color:var(--ko)}
+.src{margin-top:16px;font-size:14px;color:var(--mut)}
+.factions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+mark{background:light-dark(#fff1b3,#5a4b10);color:inherit;border-radius:3px}
+</style>
+<section class="view" id="v-fiches">
+  <h1>Fiches</h1>
+  <div id="fiche-list">
+    <div class="filters">
+      <button class="chip on" data-f="all">Tout</button><button class="chip" data-f="PSC">PSC</button><button class="chip" data-f="SC1">SC1</button>
+      <input class="search" id="q" type="search" placeholder="Chercher : garrot, PLS, morphine, 9 Line…" aria-label="Rechercher dans les fiches">
+    </div>
+    <div class="grid" id="fgrid"></div>
+    <p class="mut" id="fempty" hidden>Aucune fiche ne contient ce mot.</p>
+  </div>
+  <div id="fiche-one" hidden></div>
+</section>
+
+<style>
+.qsetup{display:grid;gap:16px;max-width:720px;margin-top:16px}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+.qbox{max-width:760px;margin-top:10px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.qtxt{font:600 21px/1.35 Barlow,sans-serif;margin:14px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+.opt b{flex:none;width:26px;height:26px;border-radius:7px;background:var(--panel);display:grid;place-items:center;font-size:14px}
+.opt:not([disabled]):hover{border-color:var(--ink)}
+.opt.good{border-color:var(--ok);background:light-dark(#e8f6ef,#0f2a1e)}.opt.good b{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--ko);background:light-dark(#fdece6,#311a12)}.opt.bad b{background:var(--ko);color:#fff}
+.expl{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel)}
+.expl strong{display:block;margin-bottom:4px}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.score{font:700 clamp(60px,12vw,96px)/1 "Barlow Condensed",sans-serif}
+.rev{margin-top:20px;display:grid;gap:10px}
+.rev div{padding:12px 14px;border-radius:10px;border-left:5px solid var(--ko);background:var(--panel);font-size:15px}
+</style>
+<section class="view" id="v-quiz"><h1>Quiz</h1><div id="quizbox"></div></section>
+
+<style>
+.cardwrap{max-width:640px;margin:18px auto 0}
+.card{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;width:100%;min-height:300px;padding:28px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-size:19px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4)}
+.card.back{background:var(--panel)}
+.card .hint{font-size:13px;color:var(--mut)}
+.card .face{font:600 24px/1.3 Barlow,sans-serif}
+.card .ans{font-size:18px;line-height:1.5;white-space:pre-line}
+.crow{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-cartes"><h1>Cartes mémoire</h1><div id="cardbox"></div></section>
+
+<style>
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
+.sc-ctx{background:var(--panel);border-radius:14px;padding:16px 18px;margin:16px 0}
+.chk{display:grid;gap:8px}
+.chk h3{margin:18px 0 4px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;min-height:48px}
+.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ok)}
+.ck.done{border-color:var(--ok)}
+.sc-bar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.sc-bar b{font:700 28px "Barlow Condensed",sans-serif}
+.sc-bar .btn{background:transparent;color:var(--bg);border-color:var(--mut)}
+.timer{font:700 26px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-scenarios">
+  <h1>Scénarios d'évaluation</h1>
+  <p class="mut">Mises en situation pour tes stagiaires, avec la grille Sécurité · Déroulement · Respect des consignes. Coche en direct pendant le passage.</p>
+  <div id="scbox"></div>
+</section>
+</main>
+
+<script>
+{
+/* ================= CONTENU ================= */
+const MODS=[
+{id:"p1",cat:"PSC",t:"Protection et alerte",s:"Danger contrôlable ou non, dégagement d'urgence, numéros, message d'alerte, SNA, attaque terroriste.",src:"Diapo PSC 2025, slides 3 à 17",
+b:[["Protection",["Le sauveteur agit sans risque pour lui-même : supprimer ou écarter le danger de façon permanente.","Danger contrôlable : on le supprime (couper le contact, baliser, faire baliser…).","Danger non contrôlable : dégagement d'urgence.","Dégagement d'urgence seulement si le danger est RÉEL, IMMÉDIAT et NON CONTRÔLABLE (les 3 critères).","Pas de technique imposée pour le dégagement."]],
+["Numéros d'urgence",["15 : SAMU (urgence médicale)","17 : police / gendarmerie","18 : sapeurs-pompiers","112 : numéro d'urgence européen, depuis tout téléphone","114 : par SMS ou fax, personnes sourdes, malentendantes, ou qui ne peuvent pas parler"]],
+["Message d'alerte",["Numéro de téléphone d'où l'on appelle","Nature du problème","Adresse précise","Nombre de victimes et leur état","Gestes déjà effectués","On ne raccroche que sur instruction de l'opérateur."]],
+["Alerte des populations",["SNA : son montant et descendant, 3 cycles d'1 min 41 s séparés de 5 s.","Fin d'alerte : son continu de 30 s.","Essai : 1er mercredi du mois à midi.","Ouvrages hydrauliques : corne de brume = signal d'évacuation.","Conduite : se mettre à l'abri dans un bâtiment, fermer, écouter la radio, ne pas aller chercher les enfants, ne pas téléphoner."]],
+["Attaque terroriste",["S'échapper si possible.","Sinon se cacher (s'enfermer, téléphone en silencieux).","Alerter une fois en sécurité (17 ou 112).","À l'arrivée des forces : mains visibles, pas de geste brusque."]]],
+tr:["Donner seulement 2 critères pour le dégagement d'urgence.","Raccrocher avant l'opérateur.","Oublier le 114.","Confondre signal d'alerte et fin d'alerte."]},
+
+{id:"p2",cat:"PSC",t:"Hémorragies externes",s:"Compression, position, alerte, pansement compressif ou garrot, cas particuliers.",src:"Diapo PSC 2025, slides 20 à 28",
+b:[["Définition",["Perte de sang prolongée, provenant d'une plaie ou d'un orifice naturel, qui ne s'arrête pas spontanément.","Elle peut être masquée par la position de la victime ou un vêtement."]],
+["Conduite à tenir",["1. Comprimer immédiatement (main protégée).","2. Allonger la victime.","3. Alerter (ou faire alerter).","4. Relayer : pansement compressif d'urgence (PCU) ou garrot (GT) si la compression est impossible, inefficace, ou si le sauveteur doit se libérer.","5. Surveiller.","6. Couvrir la victime."]],
+["Garrot (membre)",["Entre la plaie et la racine du membre, quelques centimètres au-dessus de la plaie, jamais sur une articulation.","Serrer jusqu'à l'arrêt du saignement.","Noter l'heure de pose.","Ne jamais desserrer un garrot."]],
+["Cas particuliers",["Saignement de nez : assis, tête penchée EN AVANT, se moucher, comprimer 10 min, surveiller.","Vomit ou crache du sang : position adaptée, alerter, surveiller.","Saignement d'un orifice naturel : position adaptée, alerter, surveiller."]],
+["Contact avec le sang",["Se protéger (gants).","Ne pas porter les mains à la bouche, ne pas manger.","Se laver les mains et demander un avis médical en cas de contact."]]],
+tr:["Faire pencher la tête en arrière pour un saignement de nez.","Alerter avant de comprimer : on comprime d'abord.","Garrot sur une articulation, ou desserré pour « soulager ».","Oublier de noter l'heure du garrot."]},
+
+{id:"p3",cat:"PSC",t:"Obstruction des voies aériennes",s:"Obstruction partielle ou complète, claques dans le dos, compressions abdominales, nourrisson.",src:"Diapo PSC 2025, slides 30 à 36",
+b:[["Reconnaître",["Question à poser : « Est-ce que vous vous étouffez ? »","Partielle : peut parler, crier, tousser, respire avec un bruit surajouté.","Complète : ne parle plus, ne crie pas, ne tousse pas, aucun son, bouche ouverte, devient rapidement bleue, s'agite."]],
+["Obstruction partielle",["Ne pas faire de claques ni de compressions (risque de la rendre complète).","Encourager à tousser, installer dans la position la plus confortable.","Alerter le 15 et surveiller."]],
+["Obstruction complète : adulte et enfant",["1 à 5 claques vigoureuses dans le dos, victime penchée en avant.","Si inefficace : 1 à 5 compressions abdominales.","Alterner jusqu'à désobstruction.","Femme enceinte ou personne obèse : compressions thoraciques à la place des abdominales.","Si la victime perd connaissance : alerter et commencer la RCP."]],
+["Nourrisson",["Claques dans le dos : nourrisson à plat ventre sur l'avant-bras, tête plus basse que le corps.","Si inefficace : compressions thoraciques avec 2 doigts, sur le dos.","Jamais de compressions abdominales chez le nourrisson."]],
+["Après une désobstruction",["Installer dans la position la plus confortable, desserrer les vêtements.","Demander un avis médical (15) après des compressions abdominales ou thoraciques."]]],
+tr:["Taper dans le dos d'une victime qui tousse.","Compressions abdominales sur un nourrisson.","Oublier l'avis médical après des compressions."]},
+
+{id:"p4",cat:"PSC",t:"Perte de connaissance et arrêt cardiaque",s:"PLS, respiration agonique, RCP 30/2, DAE, enfant et nourrisson.",src:"Diapo PSC 2025, slides 38 à 50",
+b:[["Perte de connaissance",["Ne répond pas, ne réagit pas, mais RESPIRE.","Apprécier la conscience, demander de l'aide, libérer les voies aériennes (bascule de la tête), apprécier la respiration (10 s maximum).","Respire : PLS, alerter, surveiller la respiration.","Origine inconnue : agir comme pour un traumatisé (limiter les mouvements de la tête).","Si la respiration s'arrête : victime en arrêt cardiaque."]],
+["Arrêt cardiaque : reconnaître",["Inconsciente et ne respire pas, ou respiration agonique.","Respiration agonique : laborieuse, lente, bruyante, inefficace ; présente dans 40 % des arrêts cardiaques. C'est un arrêt cardiaque."]],
+["Principe : A · M · I · D",["Alerter (faire chercher un DAE).","Masser : 30 compressions, 100 à 120 par minute, 5 à 6 cm chez l'adulte, relâchement complet.","Insuffler : 2 insufflations.","Défibriller dès que le DAE arrive.","Poursuivre la RCP jusqu'à l'arrivée des secours."]],
+["Enfant et nourrisson",["Commencer par 5 insufflations initiales.","Puis cycles de 30 compressions / 2 insufflations.","Compressions sur 1/3 de l'épaisseur du thorax (nourrisson : 2 doigts ou 2 pouces)."]],
+["DAE",["Le mettre en marche et suivre ses instructions.","Les électrodes restent en place jusqu'à l'arrivée des secours, même si la victime reprend une respiration.","Personne ne touche la victime pendant l'analyse et le choc."]]],
+tr:["Prendre une respiration agonique pour une respiration normale.","Retirer les électrodes du DAE quand la victime récupère.","Oublier les 5 insufflations initiales chez l'enfant.","Mettre en PLS avant d'avoir basculé la tête et vérifié la respiration."]},
+
+{id:"p5",cat:"PSC",t:"Malaises",s:"Position adaptée, questions à poser, accident cardiaque, AVC, malaise vagal.",src:"Diapo PSC 2025, slides 52 à 61",
+b:[["Conduite à tenir",["1. Mettre au repos dans la position adaptée.","2. Recueillir les informations : questions ci-dessous.","3. Transmettre au 15 et suivre ses consignes."]],
+["Questions à poser",["Maladie ?","Malaise identique déjà eu ?","Hospitalisation récente ?","Traitement / antécédents ?","Traumatisme récent ?","Donner son médicament ou du sucre seulement à sa demande ou sur avis médical."]],
+["Signes à reconnaître",["Accident cardiaque : douleur dans la poitrine (serrement), pouvant irradier vers le bras ou la mâchoire. Position : celle où elle se sent le mieux, souvent demi-assise.","AVC : visage paralysé, faiblesse d'un bras, trouble de la parole. Noter l'heure de début et alerter immédiatement.","Malaise vagal : étourdissement, sueurs, nausées, sensation de chaleur, points devant les yeux, impression de perdre connaissance. Allonger.","Maladie infectieuse : fièvre, sueurs, frissons, fatigue, courbatures."]]],
+tr:["Donner du sucre ou un médicament sans demande ni avis médical.","Faire marcher la victime « pour prendre l'air ».","Ne pas noter l'heure de début des signes d'AVC."]},
+
+{id:"p6",cat:"PSC",t:"Plaies, traumatismes, brûlures",s:"Plaie simple ou grave, ne pas mobiliser un traumatisé, refroidir une brûlure.",src:"Diapo PSC 2025, slides 63 à 81",
+b:[["Plaies",["Lésion de la peau, avec atteinte possible des tissus dessous.","Risques : hémorragie, défaillance respiratoire, infection.","Plaie simple (coupure superficielle, éraflure qui saigne peu) : se protéger, nettoyer à l'eau et au savon, protéger par un pansement, vérifier la vaccination antitétanique.","Plaie grave : position d'attente (thorax : demi-assis ; abdomen : allongé jambes fléchies ; œil : allongé, tête calée), alerter, ne pas retirer un corps étranger."]],
+["Traumatismes",["Lésion des os, des articulations ou de la peau (choc, chute, faux mouvement).","Risque : lésion de la moelle épinière.","Ne pas mobiliser la victime, alerter, stabiliser la tête si besoin.","Surveiller dans les minutes qui suivent : perte de connaissance, maux de tête, vomissements, agitation, somnolence."]],
+["Brûlures : reconnaître",["Simple : rougeur, ou cloque inférieure à la moitié de la paume de la main de la victime.","Grave : cloques supérieures à la moitié de la paume, peau noirâtre ou « cartonnée », brûlure électrique, atteinte d'un orifice naturel, coup de soleil chez l'enfant."]],
+["Brûlures : agir",["Simple : refroidir à l'eau tempérée 10 min, idéalement 20 min ; pansement ou film plastique non adhésif ; ne jamais percer les cloques ; avis médical si besoin.","Grave : arroser immédiatement, alerter dès le début de l'arrosage, retirer vêtements et bijoux s'ils n'adhèrent pas à la peau, laisser la zone brûlée visible."]]],
+tr:["Percer une cloque.","Retirer un vêtement collé à la brûlure.","Retirer un corps étranger d'une plaie.","Attendre la fin de l'arrosage pour alerter."]},
+
+{id:"s1",cat:"SC1",t:"Le SC1 et le SAFE",s:"Rôle du SC1, SAFE, mise à l'abri, START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide), nid de blessés et PRB.",src:"Diapo SC1 2025 (slides 6 à 30), aide-mémoire SC1, référentiel SC1 V3 (3.FT.SAFE.01)",
+b:[["Le SC1",["SC1 : tous les militaires. SC2 : combattants « médicalisés ». SC3 : médecins et infirmiers militaires.","Gestes salvateurs dans les toutes premières minutes, compatibles avec l'exposition au danger.","Matériel : la TIC (trousse individuelle du combattant).","Une méthode commune à tous les niveaux : SAFE MARCHE RYAN ; seuls les gestes diffèrent."]],
+["S · A · F · E",["S (Stop the burning process = faire cesser le feu, la menace) : stabiliser / supprimer la menace. Répliquer, faire répliquer les blessés, demander les équipes spécialisées.","A (Assess the scene = évaluer la scène) : évaluer la situation. Combien de blessés ? Quels moyens ? Où est le chef ? Possibilités d'évacuation ? Rendre compte.","F (Free of danger for you = hors de danger pour toi) : se mettre en sécurité pour agir. Accès impossible : le blessé pose son propre garrot. Accès possible : extraction d'urgence.","E (Evaluate = évaluer) : évaluer. Blessé unique : MARCHE. Blessés multiples : START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide).","Le SAF est avant tout un réflexe de combattant : sans action de feu ni sécurisation, on attend avant d'agir."]],
+["Mise à l'abri",["Ne pas se précipiter sur le blessé : c'est un acte de combat coordonné par le chef d'élément.","Traction par les chevilles, par les poignets, par l'équipement (méthode privilégiée, à 2 sauveteurs), ou moyen spécifique (brancard filet, Foxtrot Litter, brancard semi-rigide).","Arme du blessé : la lui laisser s'il peut s'en servir ; s'il est inconscient, désorienté ou au comportement inhabituel, la retirer ou la sécuriser.","Risques : surexposition du sauveteur, aggravation des traumatismes."]],
+["START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide) · blessés multiples",["Faire le tour de tous les blessés, 30 s maximum par blessé.","A (Airways = voies aériennes) : respire-t-il ? B (Bleeding = saignement) : saigne-t-il ? C (Conscience) : est-il conscient ?","Règle des 3 R : Reconnaître, Radio, Regroupement.","Nuance : ton cours le présente en SC1 ; le tableau du référentiel le classe SC2/SC3."]],
+["Lieux",["Nid de blessés : le premier endroit à l'abri ; utilisation de la TIC.","Point de regroupement des blessés (PRB) : lieu tactique de mise en condition définitive pour l'évacuation."]]],
+tr:["Le F de SAFE ne veut PAS dire « fixer les garrots » : c'est se mettre en sécurité.","Se précipiter sur le blessé sous le feu.","Plus de 30 s par blessé au START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide)."]},
+
+{id:"s2",cat:"SC1",t:"M · Hémorragies massives",s:"Garrot tactique SOF®T (garrot des forces spéciales), garrot de fortune, pansement compressif d'urgence.",src:"Référentiel SC1 V3 (3.D.M.01, 3.FT.M.01, 3.FT.M.02, 3.FT.M.07), diapo SC1 2025",
+b:[["Principes",["M = Massive Bleeding Control (contrôle des hémorragies massives).","Les hémorragies sont la 1re cause de décès évitable.","Sous le feu : seul le garrot (tactique ou de fortune), posé par le blessé ou un camarade.","Hors action de feu : compression manuelle directe (ou avec le genou), relayée immédiatement par un garrot ou un pansement compressif selon la localisation.","Puis chercher les autres hémorragies.","Remplacer dès que possible les gants de combat par des gants de soins ; les gants ne doivent jamais retarder le garrot."]],
+["Garrot tactique SOF®T (Special Operations Forces Tactical Tourniquet = garrot tactique des forces spéciales)",["Position : à la racine du membre (le plus haut possible).","Ordre : Serrer · Tourner · Vérifier · Bloquer · Visser · Noter l'heure.","Marquer « T » (Tourniquet = garrot) + heure à 4 chiffres (ex. 13h23) sur le front ; jamais sur les vêtements.","Douloureux : ne pas interrompre la pose, ne pas desserrer.","Inefficace : poser un 2e garrot.","Risques : lésions au-delà de 2 h, amputation au-delà de 6 h.","Avant mission : contrôler le garrot, la vis, les dents de la boucle."]],
+["Garrot de fortune",["Bande non extensible de 3 à 5 cm × 1,50 m minimum (ceinture, chèche…) + tige solide de 10 à 20 cm.","Ordre : Nouer · Moyen d'arrêt · Positionner la tige · Double nœud · Tourner · Bloquer · Vérifier · Noter.","Laisser de la place pour un 2e garrot.","Contrôler très régulièrement (risque de desserrage)."]],
+["Pansement compressif d'urgence",["Gants, coussinet sur la plaie, bande dans l'applicateur de pression, traction puis retour en sens inverse, 2 tours, recouvrir toute la compresse, fixer le clip.","Trop serré : effet garrot. Pas assez : mettre un 2e pansement par-dessus.","Le packing (méchage de la plaie) et le QuikClot® (pansement hémostatique) sont des gestes SC2."]],
+["Limites du SC1",["Garrot qui ressaigne à la réévaluation : on peut le resserrer ou poser un 2e garrot ; la conversion et le repositionnement sont SC2/SC3 : alerter."]]],
+tr:["Poser le garrot sur les vêtements avec l'heure écrite sur la tenue.","Desserrer parce que le blessé a mal.","Oublier de noter l'heure.","Confondre l'ordre : c'est Serrer avant Tourner."]},
+
+{id:"s3",cat:"SC1",t:"A · R · Voies aériennes et respiration",s:"LVA, PLS, position d'attente, pansement 3 côtés.",src:"Référentiel SC1 V3 (3.D.A.01, 3.D.R.01, 3.FT.R.01), diapo SC1 2025",
+b:[["A (Airway) : voies aériennes",["2e cause de décès évitable au combat.","Évaluer : déformation, œdème, blessé qui se tient le cou ; voir, sentir, écouter le passage de l'air ; parle, tousse ? ; signes de détresse (tirage, sifflement) ; coloration bleue.","Traiter : retirer au doigt ganté les débris visibles dans la bouche ; respecter la position de confort (souvent demi-assis penché en avant) ; NE JAMAIS allonger à plat un blessé qui s'obstrue.","Inconscient : bascule prudente de la tête et PLS (voire légèrement sur le ventre si saignement ORL).","Retirer casque et équipement pour évaluer (aide-mémoire)."]],
+["R (Respiration) : respiration",["Pneumothorax compressif : 3e cause de décès évitable au combat.","Blessé conscient en détresse : proposer la position demi-assise, respecter sa position.","Examiner le thorax : retirer les EPI, découper les vêtements, regarder les deux hémithorax, voir-sentir-écouter, chercher une plaie soufflante ou non."]],
+["Pansement 3 côtés",["Toute plaie du thorax est couverte par un pansement NON occlusif : 3 côtés collés, le 4e ouvert (de préférence en bas et vers l'extérieur).","Plusieurs orifices : tous fermés, au moins un par hémithorax de façon non occlusive.","Position : demi-assise, ou PLS côté lésé vers le sol si inconscient.","Surveiller qu'il ne devienne pas occlusif (risque de pneumothorax compressif).","La valve d'Asherman (valve anti-retour pour plaie du thorax) et l'exsufflation sont des gestes SC2."]]],
+tr:["Pansement occlusif sur la plaie du thorax.","PLS côté sain vers le sol.","Allonger à plat un blessé qui s'étouffe."]},
+
+{id:"s4",cat:"SC1",t:"C · H · Choc et hypothermie",s:"Signes de choc, position, couverture de survie dessus-dessous.",src:"Référentiel SC1 V3 (3.D.C.01, 3.D.H.01, 3.FT.H.01), diapo SC1 2025",
+b:[["C (Circulation) : choc",["Défini d'abord par l'absence de pouls radial (le chercher des deux côtés).","Pouls radial absent : pression systolique < 70 ; mal perçu, rapide, filant : environ 70 à 90 ; bien frappé : ≥ 90.","Troubles de la conscience : de l'angoisse (« je vais mourir ») au coma.","SC1 : allonger à plat sur le dos, ± jambes surélevées, surveiller. Les perfusions sont SC2/SC3."]],
+["H (Hypothermia) : hypothermie",["Chaque degré perdu diminue de 10 % la coagulation.","À l'avant : ne découvrir que le minimum nécessaire.","Isoler du sol dès que possible ; couverture de survie DESSUS et DESSOUS (envelopper intégralement).","Protéger la tête (bonnet) et les extrémités.","Couverture chauffante ReadyHeat® (« prête à chauffer ») : la secouer 15 à 20 s, chaude en 10 min, jamais au contact direct de la peau.","Prévenir l'hypothermie ne présente aucun risque."]],
+["H (Head) : tête, bilan neurologique",["Le bilan neurologique, la mesure de la température et l'immobilisation du rachis sont SC2/SC3.","SC1 : PLS si inconscient, prévention de l'hypothermie."]]],
+tr:["Couverture seulement par-dessus.","Déshabiller complètement le blessé sous le feu.","ReadyHeat® directement sur la peau."]},
+
+{id:"s5",cat:"SC1",t:"E · Évacuation",s:"9 Line MEDEVAC (demande d'évacuation médicale en 9 lignes), FMA, Foxtrot Litter (brancard semi-rigide), priorités.",src:"Référentiel SC1 V3 (3.FT.E.01, 3.FT.E.02, 3.FT.E.04), diapo SC1 2025",
+b:[["9 Line MEDEVAC (demande d'évacuation médicale en 9 lignes)",["Message tactique qui déclenche les moyens d'évacuation ; il ne remplace pas le compte rendu immédiat (CRI).","Transmis par le chef d'élément, à partir des lignes 3, 4 et 5 données par le sauveteur.","Ligne 3 : nombre de blessés et priorité. Ligne 4 : matériel spécifique nécessaire. Ligne 5 : position de transport.","Sans message : aucun moyen d'évacuation n'est déclenché = perte de chance."]],
+["Priorités",["Alpha : moins de 90 min (hémorragie non contrôlée, asphyxie, amputation, trauma crânien).","Bravo : moins de 4 h (fractures ouvertes, plaies articulaires).","Charlie : moins de 24 h (fractures fermées, plaies mineures)."]],
+["FMA (fiche médicale de l'avant)",["Remplie au plus tôt (dès le SC1), au plus tard au PRB.","Numérotée dans le cadre rouge et sur le blessé.","Accrochée au blessé (cordon, autour du cou).","Un blessé = une fiche = un numéro.","Complétée tout au long de la prise en charge : gestes faits, produits injectés."]],
+["Conditionnement",["Foxtrot Litter™ (Litter = brancard) : brancard semi-rigide d'extraction et de transport.","Rien ne doit pouvoir s'envoler ; protéger les yeux et les oreilles du blessé."]]],
+tr:["Croire que c'est le SC1 qui transmet le 9 Line (message en 9 lignes) : il fournit les lignes 3, 4, 5 au chef.","FMA gardée dans une poche au lieu d'être accrochée au blessé."]},
+
+{id:"s6",cat:"SC1",t:"R · Y · A · N",s:"Réévaluation en boucle, yeux, syrette de morphine, nettoyer.",src:"Référentiel SC1 V3 (3.D.r.01, 3.FT.y.01, 3.FT.a.01, 3.D.n.01), aide-mémoire SC1",
+b:[["r : réévaluation",["Refaire un MARCHE pour vérifier que tout ce qui a été fait est efficace : le MARCHE RYAN tourne en boucle.","Vérifier que la FMA est remplie et que les éléments d'évacuation ont été transmis."]],
+["y : yeux et ORL",["Sous le danger : blessé allongé, tête calée, couvrir UNIQUEMENT l'œil blessé, sans comprimer (compresse + sparadrap ou cupule de l'Olaes®).","Danger écarté : couvrir aussi le 2e œil pour l'évacuation.","Saignement ORL : blessé allongé (aide-mémoire)."]],
+["a : analgésie · syrette de morphine (geste SC1)",["Échelle de 0 à 10 : douleur ≥ 5/10 → syrette de 10 mg de la TIC du blessé.","Contre-indications : douleur < 5, ou somnolence (difficulté à rester éveillé, baisse de vigilance et de tonus).","Injection sous-cutanée : retirer le capuchon jaune, percuter le réservoir avec le 2e capuchon, pli cutané (abdomen de préférence), piquer à 45°, comprimer 10 s, retirer en maintenant la pression.","Noter « M » + heure sur le front, puis sur la FMA.","2e syrette par le SC1 lui-même : au plus tôt 30 min après, si la douleur reste ≥ 5/10. Pas d'ordre requis selon le référentiel.","La 3e syrette est réservée aux SC2/SC3 ; au-delà, avis médical.","Risques : nausées, vomissements ; perte de connaissance et arrêt respiratoire si les indications ne sont pas respectées.","Immobilisations de fortune : SC1 aussi."]],
+["n : nettoyer",["Rincer à l'eau claire et au savon, retirer les souillures.","Protéger les plaies par des pansements adaptés.","Éviscération : allongé jambes fléchies, pansements humides, ne rien remettre en place (feuillet plastique de l'Olaes® possible)."]]],
+tr:["Couvrir les deux yeux sous le feu.","Croire que la morphine est réservée au SC2/SC3.","Injecter un blessé somnolent.","Seuil « > 5 » au lieu de « ≥ 5 » : à 5/10 pile, on injecte."]}
+];
+
+/* Questions : [module, question, [options], index bonne réponse, explication] */
+const QS=[
+["p1","Quels sont les 3 critères obligatoires d'un dégagement d'urgence ?",["Réel, immédiat, non contrôlable","Grave, visible, imminent","Réel, contrôlable, durable","Immédiat, mortel, évitable"],0,"Les trois doivent être réunis, sinon on ne déplace pas la victime."],
+["p1","Quel numéro pour une personne qui ne peut pas parler ?",["112","114","15","17"],1,"Le 114 reçoit les SMS et fax : personnes sourdes, malentendantes, ou qui ne peuvent pas parler."],
+["p1","Quand raccroche-t-on lors d'une alerte ?",["Après avoir donné l'adresse","Quand les secours sont en route","Quand l'opérateur le dit","Après 2 minutes"],2,"L'opérateur peut avoir besoin de précisions ou donner des consignes."],
+["p1","Le signal de fin d'alerte est :",["3 cycles d'1 min 41 s","Un son continu de 30 s","Une corne de brume","Un son modulé de 5 s"],1,"Le son continu de 30 s marque la fin de l'alerte."],
+["p1","Près d'un barrage, la corne de brume signifie :",["Exercice","Fin d'alerte","Évacuation","Confinement"],2,"Aménagements hydrauliques : corne de brume = signal d'évacuation."],
+["p1","Une voiture accidentée ne fume pas, la route est balisée. La victime est consciente. Tu la dégages ?",["Oui, toujours sortir la victime","Non, le danger n'est pas réel et immédiat","Oui, si elle le demande","Oui, pour faire un bilan"],1,"Sans danger réel, immédiat et non contrôlable, on ne déplace pas."],
+["p1","Lors d'une attaque terroriste, la priorité est :",["Alerter immédiatement","Se cacher","S'échapper si possible","Aider les blessés"],2,"S'échapper, sinon se cacher, puis alerter une fois en sécurité."],
+["p1","Quel numéro joint les secours depuis tout pays de l'Union européenne ?",["15","18","112","114"],2,"Le 112 est le numéro d'urgence européen."],
+["p2","Première action face à une hémorragie externe :",["Alerter","Allonger","Comprimer","Poser un garrot"],2,"On comprime immédiatement, puis on allonge et on alerte."],
+["p2","Saignement de nez, la bonne position :",["Allongé sur le dos","Assis, tête en arrière","Assis, tête penchée en avant","Debout, bras en l'air"],2,"Tête en avant, se moucher puis comprimer 10 minutes."],
+["p2","Combien de temps comprimer les narines ?",["2 minutes","5 minutes","10 minutes","20 minutes"],2,"10 minutes de compression, puis surveiller."],
+["p2","Où poser un garrot ?",["Sur la plaie","Sur l'articulation la plus proche","Entre la plaie et la racine du membre, quelques cm au-dessus","Sous la plaie"],2,"Jamais sur une articulation, toujours au-dessus de la plaie."],
+["p2","La victime se plaint du garrot. Tu :",["Le desserres un peu","Le retires","Ne le desserres jamais","Le déplaces plus bas"],2,"Un garrot ne se desserre jamais : seule une équipe médicale le gère."],
+["p2","Quand relayer la compression par un pansement compressif ou un garrot ?",["Jamais","Si compression impossible, inefficace, ou pour se libérer","Après 10 minutes systématiquement","Seulement sur ordre du 15"],1,"C'est le principe du relais de la compression manuelle."],
+["p2","Après un contact avec le sang d'une victime :",["Rien de particulier","Se laver et demander un avis médical","Désinfecter à l'alcool seulement","Attendre des symptômes"],1,"Se protéger, ne pas porter les mains à la bouche, avis médical."],
+["p3","Une victime tousse fort et peut parler. Tu :",["Fais 5 claques dans le dos","Fais des compressions abdominales","L'encourages à tousser et surveilles","La mets en PLS"],2,"Obstruction partielle : ne rien faire qui pourrait la rendre complète."],
+["p3","Signe d'une obstruction complète :",["Elle crie","Elle tousse","Elle ne peut plus parler ni tousser","Respiration bruyante"],2,"Aucun son, bouche ouverte, agitation, devient bleue."],
+["p3","Combien de claques dans le dos avant de changer de technique ?",["1 à 3","1 à 5","10","Jusqu'à épuisement"],1,"1 à 5 claques, puis 1 à 5 compressions, en alternance."],
+["p3","Chez le nourrisson, après des claques inefficaces :",["Compressions abdominales","Compressions thoraciques","Le secouer","Insufflations"],1,"Jamais d'abdominales chez le nourrisson : compressions thoraciques."],
+["p3","Femme enceinte qui s'étouffe, claques inefficaces :",["Compressions abdominales","Compressions thoraciques","PLS","Attendre les secours"],1,"Compressions thoraciques pour la femme enceinte et la personne obèse."],
+["p3","Après une désobstruction réussie par compressions abdominales :",["Rien","Avis médical","La faire manger","La mettre en PLS"],1,"Les compressions peuvent causer des lésions internes : avis médical."],
+["p3","La victime perd connaissance pendant la désobstruction :",["PLS","Continuer les claques","Alerter et commencer la RCP","Compressions abdominales au sol"],2,"Elle passe en arrêt cardiaque : RCP."],
+["p4","Durée maximale pour apprécier la respiration :",["5 s","10 s","30 s","1 min"],1,"10 secondes maximum."],
+["p4","Respiration lente, bruyante, inefficace chez une victime inconsciente :",["Normal, PLS","Respiration agonique = arrêt cardiaque","Malaise vagal","Obstruction partielle"],1,"Présente dans 40 % des arrêts cardiaques : on démarre la RCP."],
+["p4","Rythme des compressions :",["60 à 80 / min","80 à 100 / min","100 à 120 / min","140 / min"],2,"100 à 120 compressions par minute."],
+["p4","Ratio RCP adulte :",["15/2","30/2","30/5","5/1"],1,"30 compressions, 2 insufflations."],
+["p4","Particularité chez l'enfant et le nourrisson :",["Pas d'insufflations","5 insufflations initiales","Ratio 15/1","Pas de DAE"],1,"5 insufflations initiales, puis 30/2."],
+["p4","La victime reprend une respiration après un choc. Le DAE :",["On retire les électrodes","On laisse les électrodes en place","On éteint l'appareil","On change les électrodes"],1,"Les électrodes restent en place jusqu'à l'arrivée des secours."],
+["p4","Victime inconsciente qui respire, sans traumatisme :",["RCP","PLS","Demi-assise","Jambes surélevées"],1,"PLS, alerter, surveiller la respiration."],
+["p4","Profondeur des compressions chez l'adulte :",["2 à 3 cm","3 à 4 cm","5 à 6 cm","8 cm"],2,"5 à 6 cm, avec relâchement complet."],
+["p4","Dans A·M·I·D, le I veut dire :",["Immobiliser","Insuffler","Interroger","Isoler"],1,"Alerter, Masser, Insuffler, Défibriller."],
+["p5","Première action face à un malaise :",["Donner du sucre","Mettre au repos en position adaptée","Faire marcher","Appeler la famille"],1,"Repos, puis recueillir les infos, puis transmettre au 15."],
+["p5","La victime d'un malaise demande son médicament :",["Refuser","Le lui donner à sa demande ou sur avis médical","Lui donner double dose","Attendre les secours"],1,"À sa demande ou sur avis médical."],
+["p5","Signes d'AVC :",["Douleur poitrine","Visage paralysé, bras faible, trouble de la parole","Fièvre et frissons","Sueurs et nausées"],1,"Noter l'heure de début et alerter immédiatement."],
+["p5","Douleur dans la poitrine irradiant dans le bras :",["Malaise vagal","Accident cardiaque","AVC","Hypoglycémie"],1,"Position où elle se sent le mieux, souvent demi-assise, et 15."],
+["p5","Étourdissement, sueurs, nausées, points devant les yeux :",["Malaise vagal","AVC","Infarctus","Maladie infectieuse"],0,"Allonger la victime."],
+["p5","Une information importante à noter en cas d'AVC :",["L'heure de début des signes","La température","Le poids","Le groupe sanguin"],0,"Le traitement dépend du délai depuis le début."],
+["p6","Brûlure simple : durée de refroidissement selon ta diapo :",["2 min","5 min","10 min, idéalement 20 min","1 h"],2,"Eau tempérée, 10 minutes, idéalement 20."],
+["p6","Une cloque plus grande que la moitié de la paume de la victime :",["Brûlure simple","Brûlure grave","Coup de soleil","Plaie simple"],1,"Au-delà de la moitié de la paume, c'est grave."],
+["p6","Brûlure grave, quand alerter ?",["Après 20 min d'arrosage","Dès le début de l'arrosage","Avant d'arroser","Seulement si la victime perd connaissance"],1,"On arrose immédiatement et on alerte dès le début."],
+["p6","Un vêtement colle à la brûlure :",["Le retirer doucement","Le laisser en place","Le découper sur la brûlure","Le mouiller puis l'arracher"],1,"On ne retire que ce qui n'adhère pas à la peau."],
+["p6","Victime de chute qui a mal au dos :",["La lever pour la mettre assise","Ne pas la mobiliser, alerter, stabiliser la tête","PLS immédiate","La faire marcher"],1,"Risque de lésion de la moelle épinière."],
+["p6","Plaie à l'abdomen : position d'attente",["Assis","Allongé jambes fléchies","PLS","Debout"],1,"Allongé jambes fléchies pour relâcher la paroi."],
+["p6","Un couteau est planté dans la cuisse :",["Le retirer","Ne pas le retirer","Le tourner pour vérifier","Le retirer puis comprimer"],1,"Un corps étranger ne se retire jamais."],
+["p6","Plaie simple : quelle vérification conseiller ?",["La vaccination antitétanique","Le groupe sanguin","Une radio","Rien"],0,"Se laver, nettoyer, protéger, vérifier le tétanos."],
+["s1","Que signifie le F de SAFE ?",["Fixer les garrots","Free of danger (hors de danger) : se mettre en sécurité pour agir","Faire le bilan","Fouiller le blessé"],1,"Ton ancien point faible : F = se mettre en sécurité."],
+["s1","Le S de SAFE consiste à :",["Soigner","Stabiliser / supprimer la menace","Sécuriser le blessé en PLS","Signaler au chef"],1,"Stop the burning process (faire cesser le feu) : répliquer, faire répliquer les blessés."],
+["s1","Blessé sous le feu, accès impossible :",["Foncer le chercher","Le blessé pose lui-même son garrot","Attendre la fin du combat sans rien dire","Envoyer le SC3"],1,"Si l'accès est impossible, le blessé se garrotte lui-même."],
+["s1","Méthode d'extraction privilégiée :",["Par les chevilles","Par les poignets","Par l'équipement, à 2 sauveteurs","Sur le dos"],2,"Chevilles et poignets sont peu adaptés au terrain et à l'équipement."],
+["s1","START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide) : temps maximum par blessé",["10 s","30 s","1 min","2 min"],1,"30 secondes, puis on passe au suivant."],
+["s1","Dans START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide), le C signifie :",["Circulation","Conscience","Choc","Cou"],1,"Airways (voies aériennes), Bleeding (saignement), Conscience (Cognition = état de conscience)."],
+["s1","La règle des 3 R du START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide) :",["Respirer, Rassurer, Relever","Reconnaître, Radio, Regroupement","Rapide, Répété, Rigoureux","Réévaluer, Retirer, Ranger"],1,"Reconnaître, Radio, Regroupement."],
+["s1","Le blessé est désorienté et armé :",["On lui laisse son arme","On lui retire ou on sécurise son arme","On le désarme seulement s'il le demande","On l'ignore"],1,"Inconscient, désorienté, comportement inhabituel : sécuriser l'armement."],
+["s1","Qui est SC1 ?",["Seulement les auxiliaires sanitaires","Tous les militaires","Médecins et infirmiers","Combattants médicalisés"],1,"SC2 = combattants médicalisés, SC3 = médecins et infirmiers."],
+["s1","Le premier endroit à l'abri où l'on utilise la TIC :",["Le PRB","Le nid de blessés","Le Rôle 1","La zone de poser"],1,"Le PRB vient ensuite, pour la mise en condition d'évacuation."],
+["s2","Ordre de pose du garrot tactique :",["Tourner, Serrer, Bloquer, Visser, Vérifier, Noter","Serrer, Tourner, Vérifier, Bloquer, Visser, Noter","Serrer, Bloquer, Tourner, Visser, Noter, Vérifier","Visser, Serrer, Tourner, Bloquer, Vérifier, Noter"],1,"À retenir mot pour mot : Serrer / Tourner / Vérifier / Bloquer / Visser / Noter l'heure."],
+["s2","Où pose-t-on le garrot tactique ?",["5 cm au-dessus de la plaie","À la racine du membre","Sur la plaie","Au-dessus du genou"],1,"Au plus haut, pour être sûr d'être au-dessus de l'hémorragie."],
+["s2","Où note-t-on l'heure de pose ?",["Sur la manche","Sur le front : T + heure à 4 chiffres","Sur le casque","Dans son carnet"],1,"Jamais sur les vêtements : ils seront découpés."],
+["s2","Le garrot est inefficace :",["On le retire","On pose un 2e garrot","On attend le SC2","On desserre et on resserre"],1,"Un second garrot est posé."],
+["s2","Au-delà de combien d'heures risque-t-on l'amputation ?",["1 h","2 h","6 h","12 h"],2,"Lésions au-delà de 2 h, amputation au-delà de 6 h."],
+["s2","Hors action de feu, face à une hémorragie de membre :",["Garrot d'emblée obligatoire","Compression directe relayée par un garrot ou un pansement compressif","QuikClot® (pansement hémostatique)","Packing (méchage de la plaie)"],1,"Le packing (méchage de la plaie) et le QuikClot® (pansement hémostatique) sont des gestes SC2."],
+["s2","Longueur minimale de la bande d'un garrot de fortune :",["50 cm","1 m","1,50 m","3 m"],2,"Bande non extensible de 3 à 5 cm de large, 1,50 m minimum."],
+["s2","À la réévaluation, le garrot doit être repositionné. Le SC1 :",["Le repositionne seul","Alerte un SC2/SC3","Le retire","N'en tient pas compte"],1,"Conversion et repositionnement : gestes SC2/SC3."],
+["s2","Le pansement compressif est trop serré, le risque est :",["Infection","Effet garrot","Hypothermie","Aucun"],1,"Pas assez serré : en rajouter un par-dessus."],
+["s2","Les gants de soins :",["Doivent être mis avant le garrot, quitte à le retarder","Ne doivent jamais retarder la pose du garrot","Sont inutiles","Sont réservés au SC2"],1,"Le port de gants est important mais ne retarde jamais le garrot."],
+["s3","2e cause de décès évitable au combat :",["Hémorragie","Obstruction des voies aériennes","Pneumothorax compressif","Hypothermie"],1,"1re : hémorragie ; 2e : voies aériennes ; 3e : pneumothorax compressif."],
+["s3","Plaie du thorax : quel pansement pour le SC1 ?",["Occlusif 4 côtés","3 côtés, non occlusif","Compressif","Aucun"],1,"Le 4e côté laisse sortir l'air : jamais occlusif."],
+["s3","Côté laissé ouvert de préférence :",["En haut","En bas et vers l'extérieur","Vers le cou","Peu importe"],1,"Pour que l'air sorte et que le sang s'écoule."],
+["s3","Blessé thorax inconscient : PLS sur quel côté ?",["Côté lésé vers le sol","Côté sain vers le sol","Sur le dos","Sur le ventre"],0,"Côté lésé vers le bas."],
+["s3","Blessé qui a du mal à respirer avec un trauma facial, conscient :",["Allongé à plat","Position de confort, souvent demi-assis penché en avant","PLS","Jambes surélevées"],1,"Ne jamais allonger à plat un blessé qui s'obstrue."],
+["s3","Le pneumothorax compressif est :",["La 1re cause de décès évitable","La 3e cause de décès évitable","Rare au combat","Traité par le SC1 par exsufflation"],1,"L'exsufflation est un geste SC2."],
+["s3","Deux orifices sur le même hémithorax :",["Les deux occlusifs","Tous fermés, dont au moins un non occlusif","Aucun pansement","Un seul pansement 3 côtés au milieu"],1,"Au moins un non occlusif par hémithorax."],
+["s3","Blessé inconscient avec saignement ORL important :",["Sur le dos","PLS, voire légèrement sur le ventre","Assis","Jambes surélevées"],1,"Pour favoriser l'écoulement vers l'extérieur."],
+["s4","Premier signe de choc retenu :",["Fièvre","Absence de pouls radial","Tension élevée","Pupilles dilatées"],1,"Le pouls radial se cherche des deux côtés."],
+["s4","Position du blessé en choc :",["Demi-assis","Allongé à plat sur le dos ± jambes surélevées","PLS","Debout"],1,"Décubitus dorsal, jambes éventuellement surélevées."],
+["s4","Couverture de survie :",["Dessus seulement","Dessous seulement","Dessus ET dessous","Pas au combat"],2,"Envelopper intégralement, isoler du sol."],
+["s4","Chaque degré de température perdu réduit la coagulation de :",["1 %","5 %","10 %","50 %"],2,"D'où l'importance de prévenir l'hypothermie dès le début."],
+["s4","La ReadyHeat® :",["Directement sur la peau","Jamais au contact direct de la peau","Seulement sous le blessé","Réservée au SC3"],1,"Risque de brûlure, surtout chez l'inconscient."],
+["s4","Pouls radial mal perçu, rapide et filant : pression systolique d'environ",["< 50","70 à 90","≥ 90","> 120"],1,"Absent : < 70 ; bien frappé : ≥ 90."],
+["s4","À l'extrême avant, on découvre le blessé :",["Entièrement","Le minimum nécessaire","Jamais","Seulement le torse"],1,"On le dévêt complètement au nid de blessés ou au PRB."],
+["s5","Qui transmet généralement le 9 Line (message en 9 lignes) ?",["Le SC1","Le chef d'élément","Le pilote","Le blessé"],1,"Avec les lignes 3, 4 et 5 fournies par le sauveteur."],
+["s5","Ligne 3 du 9 Line (message en 9 lignes) :",["Position GPS","Nombre de blessés et priorité","Matériel spécial","Position de transport"],1,"Ligne 4 : matériel ; ligne 5 : position de transport."],
+["s5","Priorité Alpha :",["< 90 min","< 4 h","< 24 h","< 48 h"],0,"Bravo < 4 h, Charlie < 24 h."],
+["s5","La FMA est :",["Gardée par le chef","Accrochée au blessé","Envoyée par radio","Remplie au Rôle 2"],1,"Un blessé = une fiche = un numéro."],
+["s5","Sans message 9 Line (message en 9 lignes) :",["Évacuation retardée de 30 min","Aucun moyen d'évacuation déclenché","Le Rôle 2 vient quand même","Le SC3 décide"],1,"Perte de chance de survie."],
+["s5","Quand remplir la FMA ?",["Au Rôle 2","Au plus tôt, au plus tard au PRB","Après l'évacuation","Seulement si le blessé est grave"],1,"Elle suit tout l'historique de la prise en charge."],
+["s6","Le MARCHE RYAN se fait :",["Une seule fois","En boucle","Seulement au PRB","Par le SC3"],1,"La réévaluation, c'est refaire un MARCHE."],
+["s6","Plaie à l'œil, toujours sous le feu :",["Couvrir les deux yeux","Couvrir uniquement l'œil blessé, sans comprimer","Comprimer fort","Rincer l'œil"],1,"Le 2e œil est couvert quand le danger est écarté."],
+["s6","Seuil d'injection de la syrette de morphine :",["Douleur ≥ 3/10","Douleur ≥ 5/10","Douleur ≥ 8/10","Toujours"],1,"≥ 5 selon le référentiel (l'aide-mémoire écrit > 5)."],
+["s6","Contre-indication SC1 à la syrette :",["Fracture","Somnolence","Garrot posé","Blessé conscient"],1,"Pour les SC2/SC3, critère AVPU (Alert, Verbal, Pain, Unresponsive = éveillé, réagit à la voix, réagit à la douleur, ne réagit pas) = V, P ou U."],
+["s6","Délai minimal avant la 2e syrette :",["10 min","15 min","30 min","1 h"],2,"Si la douleur reste ≥ 5/10."],
+["s6","La 2e syrette par un SC1 :",["Interdite","Possible par lui-même","Seulement sur ordre du médecin","Réservée au SC2"],1,"Le référentiel l'autorise au SC1 ; la 3e est SC2/SC3."],
+["s6","Après l'injection, on note :",["Rien","« M » + heure sur le front, puis FMA","« T » + heure","Sur la manche"],1,"M = morphine. T = tourniquet (garrot)."],
+["s6","Zone d'injection préférentielle de la syrette :",["Fesse","Abdomen (pli cutané)","Bras en intramusculaire","Cuisse en intraveineuse"],1,"Sous-cutanée à 45°, comprimer 10 s."],
+["s6","Éviscération :",["Remettre en place","Pansement humide, allongé jambes fléchies","Pansement sec serré","Assis"],1,"Feuillet plastique de l'Olaes® possible."],
+["s6","Nettoyer une plaie au combat :",["Eau claire et savon","Alcool pur","Rien","Antibiotique local"],0,"L'antibiothérapie est un geste SC3."]
+].map((q,i)=>({id:"q"+i,m:q[0],q:q[1],o:q[2],a:q[3],e:q[4]}));
+
+/* Cartes mémoire : [module, recto, verso] */
+const FC=[
+["p1","Les 3 critères du dégagement d'urgence","Réel · Immédiat · Non contrôlable"],
+["p1","Les 5 numéros d'urgence","15 SAMU · 17 Police · 18 Pompiers · 112 Européen · 114 SMS"],
+["p1","Contenu du message d'alerte","N° d'appel · Nature · Adresse · Victimes et état · Gestes faits\nNe raccrocher que sur instruction"],
+["p2","CAT hémorragie (6 étapes)","Comprimer · Allonger · Alerter · PCU ou garrot · Surveiller · Couvrir"],
+["p2","Saignement de nez","Assis, tête en avant, se moucher, comprimer 10 min"],
+["p3","Obstruction complète adulte","1 à 5 claques dans le dos ↔ 1 à 5 compressions abdominales, en alternance"],
+["p3","Obstruction nourrisson","Claques dans le dos tête en bas ↔ compressions thoraciques 2 doigts\nJamais d'abdominales"],
+["p4","A · M · I · D","Alerter · Masser · Insuffler · Défibriller"],
+["p4","RCP adulte","30/2 · 100 à 120/min · 5 à 6 cm"],
+["p4","RCP enfant / nourrisson","5 insufflations initiales, puis 30/2"],
+["p5","Questions face à un malaise","Maladie ? Malaise identique ? Hospitalisation ? Traitement ? Traumatisme ?"],
+["p6","Brûlure grave","Cloque > ½ paume · peau noirâtre ou cartonnée · électrique · orifices · coup de soleil de l'enfant"],
+["p6","Refroidir une brûlure simple","Eau tempérée, 10 min, idéalement 20 min"],
+["s1","S · A · F · E","Stop the burning process (stabiliser la menace) · Assess the scene (évaluer la situation) · Free of danger (se mettre en sécurité) · Evaluate (évaluer le(s) blessé(s))"],
+["s1","START ABC (Simple Triage And Rapid Treatment = tri simple et traitement rapide)","Airways (voies aériennes) · Bleeding (saignement) · Conscience\n30 s max par blessé · Reconnaître, Radio, Regroupement"],
+["s1","SC1 / SC2 / SC3","Tous les militaires / combattants médicalisés / médecins et infirmiers"],
+["s2","Ordre du garrot tactique","Serrer · Tourner · Vérifier · Bloquer · Visser · Noter l'heure"],
+["s2","Marquage du garrot","« T » (Tourniquet = garrot) + heure à 4 chiffres sur le front, jamais sur les vêtements"],
+["s2","Délais du garrot","Lésions > 2 h · amputation > 6 h"],
+["s2","Ordre du garrot de fortune","Nouer · Moyen d'arrêt · Tige · Double nœud · Tourner · Bloquer · Vérifier · Noter"],
+["s3","3 causes de décès évitable","1. Hémorragie · 2. Voies aériennes · 3. Pneumothorax compressif"],
+["s3","Plaie du thorax","Pansement 3 côtés, ouvert en bas et dehors · demi-assis ou PLS côté lésé en bas"],
+["s4","Choc : signe et position","Pouls radial absent · allongé à plat ± jambes surélevées"],
+["s4","Hypothermie","Couverture dessus ET dessous · isoler du sol · tête et extrémités"],
+["s5","9 Line (message en 9 lignes) : lignes du sauveteur","L3 nombre et priorité · L4 matériel · L5 position de transport"],
+["s5","Priorités MEDEVAC (évacuation médicale)","Alpha < 90 min · Bravo < 4 h · Charlie < 24 h"],
+["s6","Syrette de morphine","Douleur ≥ 5/10, pas de somnolence · 10 mg SC · « M » + heure\n2e au plus tôt 30 min après (SC1 autorisé)"],
+["s6","Œil blessé sous le feu","Couvrir uniquement l'œil atteint, sans comprimer · le 2e une fois le danger écarté"]
+].map((c,i)=>({id:"c"+i,m:c[0],f:c[1],b:c[2]}));
+
+/* Scénarios : grille à 3 rubriques */
+const SC=[
+{cat:"PSC",t:"Hémorragie de l'avant-bras",ctx:"Un collègue s'est entaillé l'avant-bras avec une disqueuse dans l'atelier. Le sang coule abondamment. La disqueuse est encore branchée au sol.",
+g:[["Sécurité",["Débranche ou fait débrancher la disqueuse","Met des gants ou protège sa main","Ne se met pas en danger"]],["Déroulement",["Comprime immédiatement la plaie","Allonge la victime","Alerte ou fait alerter le 15/18 avec un message complet","Relaie par un pansement compressif ou un garrot si besoin","Surveille et couvre la victime"]],["Respect des consignes",["Ne desserre pas un garrot posé","Note l'heure du garrot","Se lave les mains et signale le contact avec le sang"]]],
+err:["Alerte avant de comprimer","Oublie le danger de la disqueuse","Laisse la victime debout"]},
+{cat:"PSC",t:"Obstruction complète d'un adulte",ctx:"Au repas, un stagiaire se lève brusquement, porte les mains à la gorge, ne parle plus et ne tousse pas.",
+g:[["Sécurité",["Repère la détresse et intervient sans délai","Fait éloigner l'entourage"]],["Déroulement",["Demande « Est-ce que vous vous étouffez ? »","Victime penchée en avant, 1 à 5 claques entre les omoplates","Si inefficace, 1 à 5 compressions abdominales","Alterne jusqu'à désobstruction"]],["Respect des consignes",["Fait alerter si échec","Prévoit l'avis médical après les compressions","Si perte de connaissance : RCP"]]],
+err:["Claques sur une victime qui tousse","Compressions mal placées (trop haut)","Pas d'avis médical"]},
+{cat:"PSC",t:"Arrêt cardiaque adulte avec DAE",ctx:"Un homme d'une cinquantaine d'années s'effondre dans le couloir. Il ne répond pas et a une respiration lente et bruyante.",
+g:[["Sécurité",["Vérifie l'absence de danger","Personne ne touche la victime pendant l'analyse et le choc"]],["Déroulement",["Apprécie la conscience","Libère les voies aériennes et apprécie la respiration (≤ 10 s)","Reconnaît la respiration agonique comme un arrêt","Alerte et fait chercher le DAE","30 compressions à 100-120/min, 5-6 cm, puis 2 insufflations","Pose le DAE sans interrompre longtemps la RCP"]],["Respect des consignes",["Poursuit jusqu'à l'arrivée des secours","Laisse les électrodes en place"]]],
+err:["Respiration agonique prise pour normale","Compressions trop lentes ou trop superficielles","Retrait des électrodes"]},
+{cat:"PSC",t:"Perte de connaissance",ctx:"Une personne est allongée au sol, elle ne répond pas mais sa poitrine se soulève régulièrement. Pas de témoin d'une chute.",
+g:[["Sécurité",["Vérifie l'environnement"]],["Déroulement",["Apprécie la conscience","Demande de l'aide","Bascule la tête en arrière","Apprécie la respiration ≤ 10 s","Met en PLS en limitant les mouvements de la tête","Alerte"]],["Respect des consignes",["Surveille la respiration en continu","Passe en RCP si la respiration s'arrête"]]],
+err:["PLS sans avoir vérifié la respiration","Ne surveille plus après la PLS"]},
+{cat:"SC1",t:"Hémorragie de cuisse sous le feu",ctx:"Patrouille prise à partie. Un camarade est touché à la cuisse droite, saignement abondant, à 15 m à découvert.",
+g:[["Sécurité",["Riposte / participe à la supériorité du feu (S)","Évalue la situation, rend compte (A)","Ne se précipite pas : accès impossible = le blessé se garrotte, sinon extraction coordonnée (F)","Gants de soins dès que possible, sans retarder le garrot"]],["Déroulement",["Garrot tactique à la racine de la cuisse","Ordre : Serrer, Tourner, Vérifier, Bloquer, Visser","« T » + heure à 4 chiffres sur le front","Extraction par l'équipement à 2 si possible","Recherche les autres hémorragies puis enchaîne le MARCHE"]],["Respect des consignes",["Ne desserre pas malgré la douleur","Pose un 2e garrot si inefficace","FMA démarrée et accrochée","Lignes 3, 4, 5 transmises au chef"]]],
+err:["F de SAFE confondu avec « fixer les garrots »","Heure sur la tenue","Garrot posé près de la plaie au lieu de la racine"]},
+{cat:"SC1",t:"Plaie du thorax",ctx:"Au nid de blessés, un blessé conscient respire vite (plus de 30/min). Orifice à la poitrine gauche, bulles de sang à l'expiration.",
+g:[["Sécurité",["Zone à l'abri confirmée","Gants"]],["Déroulement",["M vérifié : aucune hémorragie massive","A : voies aériennes libres","Retire les EPI et découpe les vêtements","Voir, sentir, écouter, regarde les deux hémithorax et cherche d'autres orifices","Pansement 3 côtés, côté ouvert en bas et dehors","Position demi-assise"]],["Respect des consignes",["Surveille que le pansement ne devienne pas occlusif","Alerte un SC2/SC3 si aggravation","Réévalue en boucle"]]],
+err:["Pansement occlusif 4 côtés","Oublie de chercher l'orifice de sortie","Allonge le blessé à plat"]},
+{cat:"SC1",t:"Douleur et morphine",ctx:"Blessé garrotté depuis 15 min, conscient, bien éveillé, douleur évaluée à 8/10. Sa TIC contient 2 syrettes.",
+g:[["Sécurité",["Vérifie l'absence de somnolence","Élimine la syrette en sécurité"]],["Déroulement",["Évalue la douleur sur l'échelle 0-10 (≥ 5 = injection)","Retire le capuchon jaune, percute le réservoir","Pli cutané à l'abdomen, 45°, comprime 10 s","Écrit « M » + heure sur le front","Reporte sur la FMA","Immobilise si besoin, rassure"]],["Respect des consignes",["Réévalue : 2e syrette au plus tôt 30 min après si douleur ≥ 5","Pas de 3e syrette (SC2/SC3)","Surveille nausées et conscience"]]],
+err:["Oublie de percuter le réservoir","Injecte un blessé somnolent","2e injection avant 30 min"]}
+];
+
+/* ================= ÉTAT ================= */
+const KEY="revision-psc-sc1-v1";
+let S={read:{},qs:{},cards:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mod=id=>MODS.find(m=>m.id===id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const modPct=id=>{const q=QS.filter(x=>x.m===id);const ok=q.filter(x=>S.qs[x.id]&&S.qs[x.id].last===1).length;return Math.round(ok/q.length*100)};
+const wrongs=()=>QS.filter(q=>S.qs[q.id]&&S.qs[q.id].last===0);
+
+/* ================= ACCUEIL ================= */
+function home(){
+  const ans=QS.filter(q=>S.qs[q.id]);const ok=ans.filter(q=>S.qs[q.id].last===1).length;
+  const k=[[Object.keys(S.read).length+"/"+MODS.length,"fiches lues"],[ans.length+"/"+QS.length,"questions vues"],[ans.length?Math.round(ok/ans.length*100)+" %":"—","de réussite"],[wrongs().length,"erreurs à revoir"]];
+  $("#kpis").innerHTML=k.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  ["PSC","SC1"].forEach(c=>{$("#home-"+c).innerHTML=MODS.filter(m=>m.cat===c).map(modCard).join("")});
+}
+const modCard=m=>{const p=modPct(m.id);return `<button class="mod" data-open="${m.id}"><span class="top"><span class="tag ${m.cat}">${m.cat}</span><span class="small mut">${S.read[m.id]?"✓ lue":"à lire"}</span></span><h3>${esc(m.t)}</h3><p>${esc(m.s)}</p><span class="st"><span>Maîtrise</span><span>${p} %</span></span><span class="bar"><i style="width:${p}%"></i></span></button>`};
+
+/* ================= FICHES ================= */
+let fFilter="all";
+function fiches(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=MODS.filter(m=>(fFilter==="all"||m.cat===fFilter)&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
+  $("#fgrid").innerHTML=list.map(modCard).join("");$("#fempty").hidden=list.length>0;
+}
+function openFiche(id){
+  const m=mod(id);location.hash="fiches";
+  const q=$("#q").value.trim();
+  const hl=t=>{let s=esc(t);if(q.length>1){const r=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");s=s.replace(r,"<mark>$1</mark>")}return s};
+  document.documentElement.style.setProperty("--acc",m.cat==="PSC"?"var(--psc)":"var(--sc1)");
+  $("#fiche-list").hidden=true;const o=$("#fiche-one");o.hidden=false;
+  o.innerHTML=`<button class="btn back" data-back>← Toutes les fiches</button><div class="fiche"><div class="meta"><span class="tag ${m.cat}">${m.cat}</span><span class="mut small">${QS.filter(x=>x.m===id).length} questions · maîtrise ${modPct(id)} %</span></div><h2>${esc(m.t)}</h2>
+  <div class="blocks">${m.b.map(b=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(i=>`<li>${hl(i)}</li>`).join("")}</ul></div>`).join("")}
+  <div class="blk trap"><h3>Pièges des stagiaires</h3><ul>${m.tr.map(i=>`<li>${hl(i)}</li>`).join("")}</ul></div></div>
+  <p class="src">Sources : ${esc(m.src)}</p>
+  <div class="factions"><button class="btn ${m.cat==="PSC"?"r":"c"}" data-quizmod="${id}">Quiz sur ce module</button><button class="btn" data-cardmod="${id}">Cartes du module</button><button class="btn" data-read="${id}">${S.read[id]?"✓ Lue":"Marquer comme lue"}</button></div></div>`;
+  window.scrollTo(0,0);
+}
+function closeFiche(){$("#fiche-one").hidden=true;$("#fiche-list").hidden=false;document.documentElement.style.setProperty("--acc","var(--psc)");fiches()}
+
+/* ================= QUIZ ================= */
+let Z=null;
+const scopeOpts=()=>`<option value="all">Tout (PSC + SC1)</option><option value="PSC">Tout le PSC</option><option value="SC1">Tout le SC1</option><option value="err">Mes erreurs (${wrongs().length})</option>`+MODS.map(m=>`<option value="${m.id}">${m.cat} · ${esc(m.t)}</option>`).join("");
+const pool=s=>s==="all"?QS:s==="err"?wrongs():s==="PSC"||s==="SC1"?QS.filter(q=>mod(q.m).cat===s):QS.filter(q=>q.m===s);
+function quizSetup(pre){
+  Z=null;
+  $("#quizbox").innerHTML=`<div class="qsetup"><div class="field"><label for="qs">Thème</label><select id="qs">${scopeOpts()}</select></div><div class="field"><label for="qn">Nombre de questions</label><select id="qn"><option value="10">10</option><option value="20">20</option><option value="9999">Toutes</option></select></div><div><button class="btn p" data-qstart>Commencer</button></div><p class="mut small" id="qinfo"></p></div>`;
+  if(pre)$("#qs").value=pre;
+  const info=()=>{$("#qinfo").textContent=pool($("#qs").value).length+" questions disponibles dans ce thème."};info();$("#qs").onchange=info;
+}
+function quizStart(scope,n){
+  const p=shuffle(pool(scope)).slice(0,n);
+  if(!p.length){$("#qinfo").textContent="Aucune question ici : rien à revoir pour l'instant.";return}
+  Z={list:p.map(q=>({q,ord:shuffle(q.o.map((t,i)=>i))})),i:0,ok:0,errs:[],done:false};quizQ();
+}
+function quizQ(){
+  const it=Z.list[Z.i],q=it.q,m=mod(q.m);
+  $("#quizbox").innerHTML=`<div class="qbox"><div class="qhead"><span class="tag ${m.cat}">${m.cat} · ${esc(m.t)}</span><span class="mut">${Z.i+1} / ${Z.list.length} · ${Z.ok} ✓</span></div><div class="bar"><i style="width:${Z.i/Z.list.length*100}%"></i></div><p class="qtxt">${esc(q.q)}</p><div class="opts">${it.ord.map((oi,k)=>`<button class="opt" data-ans="${oi}"><b>${"ABCD"[k]}</b><span>${esc(q.o[oi])}</span></button>`).join("")}</div><div id="qfb"></div></div>`;
+}
+function quizAns(oi){
+  const it=Z.list[Z.i],q=it.q,good=oi===q.a;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=+b.dataset.ans;if(v===q.a)b.classList.add("good");else if(v===oi)b.classList.add("bad")});
+  const st=S.qs[q.id]||{ok:0,ko:0};good?st.ok++:st.ko++;st.last=good?1:0;S.qs[q.id]=st;save();
+  if(good)Z.ok++;else Z.errs.push(q);
+  const last=Z.i===Z.list.length-1;
+  $("#qfb").innerHTML=`<div class="expl"><strong style="color:var(--${good?"ok":"ko"})">${good?"Bonne réponse.":"Raté : la bonne réponse est « "+esc(q.o[q.a])+" »."}</strong>${esc(q.e)}</div><div class="qnav"><button class="btn p" data-qnext>${last?"Voir le score":"Question suivante →"}</button></div>`;
+  $("[data-qnext]").focus();
+}
+function quizEnd(){
+  const n=Z.list.length,p=Math.round(Z.ok/n*100);
+  $("#quizbox").innerHTML=`<div class="qbox"><p class="mut">Score</p><div class="score" style="color:var(--${p>=80?"ok":"ko"})">${Z.ok}/${n}</div><p>${p>=90?"Excellent, tu es prêt à animer.":p>=70?"Solide. Repasse tes erreurs une fois.":"Reprends les fiches des modules concernés, puis refais tes erreurs."}</p>
+  ${Z.errs.length?`<h3 style="margin-top:22px">À retenir</h3><div class="rev">${Z.errs.map(q=>`<div><b>${esc(q.q)}</b><br>→ ${esc(q.o[q.a])}. <span class="mut">${esc(q.e)}</span></div>`).join("")}</div>`:""}
+  <div class="qnav" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn p" data-qagain>Nouveau quiz</button>${wrongs().length?`<button class="btn" data-qerr>Refaire mes erreurs (${wrongs().length})</button>`:""}</div></div>`;
+  Z=null;
+}
+
+/* ================= CARTES ================= */
+let C=null;
+function cardsSetup(pre){
+  $("#cardbox").innerHTML=`<div class="qsetup"><div class="field"><label for="cs">Thème</label><select id="cs"><option value="all">Toutes les cartes</option><option value="PSC">PSC</option><option value="SC1">SC1</option><option value="todo">Seulement celles à revoir</option>${MODS.map(m=>`<option value="${m.id}">${m.cat} · ${esc(m.t)}</option>`).join("")}</select></div><div><button class="btn p" data-cstart>Commencer</button></div><p class="mut small" id="cinfo"></p></div>`;
+  if(pre)$("#cs").value=pre;
+}
+function cardsStart(s){
+  const p=FC.filter(c=>s==="all"||(s==="todo"?S.cards[c.id]!==1:(s==="PSC"||s==="SC1")?mod(c.m).cat===s:c.m===s));
+  if(!p.length){$("#cinfo").textContent="Aucune carte à revoir : tout est su.";return}
+  C={list:shuffle(p),i:0,back:false,known:0};cardShow();
+}
+function cardShow(){
+  const c=C.list[C.i],m=mod(c.m);
+  $("#cardbox").innerHTML=`<div class="cardwrap"><div class="qhead"><span class="tag ${m.cat}">${esc(m.t)}</span><span class="mut">${C.i+1} / ${C.list.length}</span></div>
+  <button class="card ${C.back?"back":""}" data-flip aria-live="polite">${C.back?`<span class="hint">${esc(c.f)}</span><span class="ans">${esc(c.b)}</span>`:`<span class="face">${esc(c.f)}</span><span class="hint">Touche pour voir la réponse (ou barre d'espace)</span>`}</button>
+  <div class="crow">${C.back?`<button class="btn" data-ck="0">À revoir</button><button class="btn p" data-ck="1">Je sais ✓</button>`:`<button class="btn p" data-flip>Retourner</button>`}</div></div>`;
+}
+function cardMark(v){
+  const c=C.list[C.i];S.cards[c.id]=v;save();if(v)C.known++;
+  if(C.i<C.list.length-1){C.i++;C.back=false;cardShow()}
+  else $("#cardbox").innerHTML=`<div class="qbox"><div class="score">${C.known}/${C.list.length}</div><p>cartes sues.</p><div class="qnav" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn p" data-crestart="todo">Revoir celles à revoir</button><button class="btn" data-crestart="all">Tout recommencer</button></div></div>`;
+}
+
+/* ================= SCÉNARIOS ================= */
+let T=null,tStart=0;
+function scList(){
+  clearInterval(T);T=null;
+  $("#scbox").innerHTML=["PSC","SC1"].map(c=>`<div class="sech"><h2>${c}</h2></div><div class="sc-grid">${SC.map((s,i)=>s.cat===c?`<button class="mod" data-sc="${i}"><span class="top"><span class="tag ${c}">${c}</span><span class="small mut">${s.g.reduce((a,g)=>a+g[1].length,0)} critères</span></span><h3>${esc(s.t)}</h3><p>${esc(s.ctx)}</p></button>`:"").join("")}</div>`).join("");
+}
+function scOpen(i){
+  const s=SC[i];let n=0;
+  $("#scbox").innerHTML=`<button class="btn back" data-sclist style="margin-top:14px">← Tous les scénarios</button><h2 style="margin-top:16px">${esc(s.t)}</h2><div class="sc-ctx"><b>Situation à lire au stagiaire</b><br>${esc(s.ctx)}</div>
+  <div class="chk">${s.g.map(g=>`<h3>${esc(g[0])}</h3>`+g[1].map(c=>`<label class="ck"><input type="checkbox" data-crit="${n++}"><span>${esc(c)}</span></label>`).join("")).join("")}</div>
+  <div class="blk trap" style="margin-top:18px"><h3>Erreurs fréquentes à guetter</h3><ul>${s.err.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>
+  <div class="sc-bar"><span><b id="scs">0/${n}</b> critères</span><span class="timer" id="tm">00:00</span><span style="display:flex;gap:8px"><button class="btn" data-timer>Chrono</button><button class="btn" data-screset>Réinitialiser</button></span></div>`;
+}
+function scCount(){const a=document.querySelectorAll("[data-crit]");let k=0;a.forEach(x=>{x.closest(".ck").classList.toggle("done",x.checked);if(x.checked)k++});$("#scs").textContent=k+"/"+a.length}
+function timer(){if(T){clearInterval(T);T=null;return}tStart=Date.now()-(tStart&&$("#tm").dataset.el?+$("#tm").dataset.el:0);T=setInterval(()=>{const e=Date.now()-tStart;$("#tm").dataset.el=e;const s=Math.floor(e/1000);$("#tm").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},250)}
+
+/* ================= ROUTAGE ================= */
+const VIEWS=["accueil","fiches","quiz","cartes","scenarios"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"accueil";
+  VIEWS.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
+  if(v==="accueil")home();
+  if(v==="fiches"&&$("#fiche-one").hidden)fiches();
+  if(v==="quiz"&&!Z)quizSetup();
+  if(v==="cartes"&&!C)cardsSetup();
+  if(v==="scenarios"&&!$("#scs"))scList();
+}
+addEventListener("hashchange",route);
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.open){openFiche(d.open)}
+  else if("back" in d){closeFiche()}
+  else if(d.f){fFilter=d.f;document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b===t));fiches()}
+  else if(d.read){S.read[d.read]=!S.read[d.read];if(!S.read[d.read])delete S.read[d.read];save();t.textContent=S.read[d.read]?"✓ Lue":"Marquer comme lue"}
+  else if(d.quizmod){location.hash="quiz";quizSetup(d.quizmod);quizStart(d.quizmod,9999)}
+  else if(d.cardmod){location.hash="cartes";cardsSetup(d.cardmod);cardsStart(d.cardmod)}
+  else if(d.go==="quick"){location.hash="quiz";quizSetup();quizStart("all",10)}
+  else if(d.go==="errors"){location.hash="quiz";quizSetup("err");quizStart("err",9999)}
+  else if(d.go==="cards"){location.hash="cartes"}
+  else if("qstart" in d){quizStart($("#qs").value,+$("#qn").value)}
+  else if(d.ans!==undefined){quizAns(+d.ans)}
+  else if("qnext" in d){if(Z.i<Z.list.length-1){Z.i++;quizQ()}else quizEnd()}
+  else if("qagain" in d){quizSetup()}
+  else if("qerr" in d){quizSetup("err");quizStart("err",9999)}
+  else if("cstart" in d){cardsStart($("#cs").value)}
+  else if("flip" in d){C.back=!C.back;cardShow()}
+  else if(d.ck!==undefined){cardMark(+d.ck)}
+  else if(d.crestart){cardsSetup(d.crestart);cardsStart(d.crestart)}
+  else if(d.sc!==undefined){tStart=0;scOpen(+d.sc)}
+  else if("sclist" in d){scList()}
+  else if("timer" in d){timer()}
+  else if("screset" in d){document.querySelectorAll("[data-crit]").forEach(x=>x.checked=false);scCount();clearInterval(T);T=null;tStart=0;$("#tm").textContent="00:00";$("#tm").dataset.el=0}
+});
+document.addEventListener("change",e=>{if(e.target.matches("[data-crit]"))scCount()});
+$("#q").addEventListener("input",fiches);
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,select"))return;
+  if(location.hash==="#cartes"&&C&&e.key===" "){e.preventDefault();if($("[data-flip]")){C.back=!C.back;cardShow()}}
+  if(location.hash==="#quiz"&&Z){const opts=document.querySelectorAll(".opt:not([disabled])");const k="abcd".indexOf(e.key.toLowerCase());if(opts.length&&k>=0&&opts[k])opts[k].click();else if(e.key==="Enter"&&$("[data-qnext]")){e.preventDefault();$("[data-qnext]").click()}}
+});
+route();
+}
+</script>
+</body>
+</html>
