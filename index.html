@@ -67,6 +67,17 @@ main{padding:28px 0 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .mod{display:flex;flex-direction:column;gap:10px;text-align:left;padding:16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);min-height:150px}
 .mod:hover{border-color:var(--ink)}
+.modc{padding:0;gap:0}.modc:hover{border-color:var(--line)}
+.modc .mo{display:flex;flex-direction:column;gap:10px;text-align:left;padding:16px 16px 10px;border:0;background:none;border-radius:14px 14px 0 0;flex:1}
+.modc .mo:hover h3{text-decoration:underline}
+.modc .mf{display:flex;align-items:center;gap:12px;padding:0 16px 16px}
+.modc .mf .bar{flex:1}
+.lbtn{min-height:40px;padding:8px 14px;border-radius:9px;border:0;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
+.lbtn.done{background:var(--ok);color:#fff}
+.learn{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--panel)}
+.learn .lp{flex:1 1 220px}.learn .lp b{font:700 30px/1 "Barlow Condensed",sans-serif}
+.fnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.ftop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .mod .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mod p{margin:0;font-size:15px;color:var(--mut);flex:1}
 .mod .st{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
@@ -85,6 +96,7 @@ main{padding:28px 0 60px}
   </div>
   <div class="quick">
     <button class="btn p" data-go="quick">Quiz express · 10 questions</button>
+    <button class="btn" data-go="resume">Reprendre l'apprentissage</button>
     <button class="btn" data-go="errors">Revoir mes erreurs</button>
     <button class="btn" data-go="cards">Cartes mémoire</button>
   </div>
@@ -437,6 +449,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const mod=id=>MODS.find(m=>m.id===id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const modPct=id=>{const q=QS.filter(x=>x.m===id);const ok=q.filter(x=>S.qs[x.id]&&S.qs[x.id].last===1).length;return Math.round(ok/q.length*100)};
+const todo=id=>QS.filter(q=>q.m===id&&!(S.qs[q.id]&&S.qs[q.id].last===1));
+const nextMod=id=>{const i=MODS.findIndex(m=>m.id===id);return MODS[i+1]||null};
+const prevMod=id=>{const i=MODS.findIndex(m=>m.id===id);return MODS[i-1]||null};
+const learnBtn=(id,cls)=>{const n=todo(id).length;return n?`<button class="lbtn ${cls||""}" data-learn="${id}">${modPct(id)?"Continuer":"Commencer"} · ${n} restante${n>1?"s":""}</button>`:`<button class="lbtn done" data-relearn="${id}">✓ Maîtrisé · refaire</button>`};
 const wrongs=()=>QS.filter(q=>S.qs[q.id]&&S.qs[q.id].last===0);
 
 /* ================= ACCUEIL ================= */
@@ -446,7 +462,7 @@ function home(){
   $("#kpis").innerHTML=k.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
   ["PSC","SC1"].forEach(c=>{$("#home-"+c).innerHTML=MODS.filter(m=>m.cat===c).map(modCard).join("")});
 }
-const modCard=m=>{const p=modPct(m.id);return `<button class="mod" data-open="${m.id}"><span class="top"><span class="tag ${m.cat}">${m.cat}</span><span class="small mut">${S.read[m.id]?"✓ lue":"à lire"}</span></span><h3>${esc(m.t)}</h3><p>${esc(m.s)}</p><span class="st"><span>Maîtrise</span><span>${p} %</span></span><span class="bar"><i style="width:${p}%"></i></span></button>`};
+const modCard=m=>{const p=modPct(m.id);return `<div class="mod modc"><button class="mo" data-open="${m.id}"><span class="top"><span class="tag ${m.cat}">${m.cat}</span><span class="small mut">${S.read[m.id]?"✓ fiche lue":"fiche à lire"}</span></span><h3>${esc(m.t)}</h3><p>${esc(m.s)}</p><span class="st"><span>Maîtrise</span><span>${p} %</span></span></button><div class="mf"><span class="bar"><i style="width:${p}%"></i></span>${learnBtn(m.id)}</div></div>`};
 
 /* ================= FICHES ================= */
 let fFilter="all";
@@ -461,11 +477,14 @@ function openFiche(id){
   const hl=t=>{let s=esc(t);if(q.length>1){const r=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");s=s.replace(r,"<mark>$1</mark>")}return s};
   document.documentElement.style.setProperty("--acc",m.cat==="PSC"?"var(--psc)":"var(--sc1)");
   $("#fiche-list").hidden=true;const o=$("#fiche-one");o.hidden=false;
-  o.innerHTML=`<button class="btn back" data-back>← Toutes les fiches</button><div class="fiche"><div class="meta"><span class="tag ${m.cat}">${m.cat}</span><span class="mut small">${QS.filter(x=>x.m===id).length} questions · maîtrise ${modPct(id)} %</span></div><h2>${esc(m.t)}</h2>
+  const nq=QS.filter(x=>x.m===id).length,ok=nq-todo(id).length,pv=prevMod(id),nx=nextMod(id);
+  o.innerHTML=`<div class="ftop"><button class="btn" data-back>← Toutes les fiches</button>${nx?`<button class="btn" data-open="${nx.id}">Module suivant →</button>`:""}</div><div class="fiche"><div class="meta"><span class="tag ${m.cat}">${m.cat}</span></div><h2>${esc(m.t)}</h2>
+  <div class="learn"><div class="lp"><b>${modPct(id)} %</b> <span class="mut">maîtrisé · ${ok}/${nq} questions acquises</span><div class="bar" style="margin-top:8px"><i style="width:${modPct(id)}%"></i></div></div>${learnBtn(id)}</div>
   <div class="blocks">${m.b.map(b=>`<div class="blk"><h3>${esc(b[0])}</h3><ul>${b[1].map(i=>`<li>${hl(i)}</li>`).join("")}</ul></div>`).join("")}
   <div class="blk trap"><h3>Pièges des stagiaires</h3><ul>${m.tr.map(i=>`<li>${hl(i)}</li>`).join("")}</ul></div></div>
   <p class="src">Sources : ${esc(m.src)}</p>
-  <div class="factions"><button class="btn ${m.cat==="PSC"?"r":"c"}" data-quizmod="${id}">Quiz sur ce module</button><button class="btn" data-cardmod="${id}">Cartes du module</button><button class="btn" data-read="${id}">${S.read[id]?"✓ Lue":"Marquer comme lue"}</button></div></div>`;
+  <div class="factions"><button class="btn ${m.cat==="PSC"?"r":"c"}" data-quizmod="${id}">Tout le module en quiz</button><button class="btn" data-cardmod="${id}">Cartes du module</button><button class="btn" data-read="${id}">${S.read[id]?"✓ Lue":"Marquer comme lue"}</button></div>
+  <div class="fnav">${pv?`<button class="btn" data-open="${pv.id}">← ${esc(pv.t)}</button>`:"<span></span>"}${nx?`<button class="btn p" data-open="${nx.id}">${esc(nx.t)} →</button>`:""}</div></div>`;
   window.scrollTo(0,0);
 }
 function closeFiche(){$("#fiche-one").hidden=true;$("#fiche-list").hidden=false;document.documentElement.style.setProperty("--acc","var(--psc)");fiches()}
@@ -473,7 +492,7 @@ function closeFiche(){$("#fiche-one").hidden=true;$("#fiche-list").hidden=false;
 /* ================= QUIZ ================= */
 let Z=null;
 const scopeOpts=()=>`<option value="all">Tout (PSC + SC1)</option><option value="PSC">Tout le PSC</option><option value="SC1">Tout le SC1</option><option value="err">Mes erreurs (${wrongs().length})</option>`+MODS.map(m=>`<option value="${m.id}">${m.cat} · ${esc(m.t)}</option>`).join("");
-const pool=s=>s==="all"?QS:s==="err"?wrongs():s==="PSC"||s==="SC1"?QS.filter(q=>mod(q.m).cat===s):QS.filter(q=>q.m===s);
+const pool=s=>s.startsWith("todo:")?todo(s.slice(5)):s==="all"?QS:s==="err"?wrongs():s==="PSC"||s==="SC1"?QS.filter(q=>mod(q.m).cat===s):QS.filter(q=>q.m===s);
 function quizSetup(pre){
   Z=null;
   $("#quizbox").innerHTML=`<div class="qsetup"><div class="field"><label for="qs">Thème</label><select id="qs">${scopeOpts()}</select></div><div class="field"><label for="qn">Nombre de questions</label><select id="qn"><option value="10">10</option><option value="20">20</option><option value="9999">Toutes</option></select></div><div><button class="btn p" data-qstart>Commencer</button></div><p class="mut small" id="qinfo"></p></div>`;
@@ -498,8 +517,14 @@ function quizAns(oi){
   $("#qfb").innerHTML=`<div class="expl"><strong style="color:var(--${good?"ok":"ko"})">${good?"Bonne réponse.":"Raté : la bonne réponse est « "+esc(q.o[q.a])+" »."}</strong>${esc(q.e)}</div><div class="qnav"><button class="btn p" data-qnext>${last?"Voir le score":"Question suivante →"}</button></div>`;
   $("[data-qnext]").focus();
 }
+function learn(id){location.hash="quiz";quizSetup();quizStart("todo:"+id,9999);if(Z)Z.learn=id}
 function quizEnd(){
   const n=Z.list.length,p=Math.round(Z.ok/n*100);
+  if(Z.learn){const id=Z.learn,m=mod(id),left=todo(id).length,nx=nextMod(id);
+    $("#quizbox").innerHTML=`<div class="qbox"><span class="tag ${m.cat}">${esc(m.t)}</span><p class="mut" style="margin-top:14px">Maîtrise du module</p><div class="score" style="color:var(--${left?"ko":"ok"})">${modPct(id)} %</div><p>${left?`Encore ${left} question${left>1?"s":""} à acquérir. On les reprend jusqu'à 100 %.`:"Module maîtrisé : toutes les questions sont acquises."}</p>
+    ${Z.errs.length?`<h3 style="margin-top:22px">À retenir</h3><div class="rev">${Z.errs.map(q=>`<div><b>${esc(q.q)}</b><br>→ ${esc(q.o[q.a])}. <span class="mut">${esc(q.e)}</span></div>`).join("")}</div>`:""}
+    <div class="qnav" style="justify-content:flex-start;flex-wrap:wrap">${left?`<button class="btn p" data-learn="${id}">Continuer · ${left} restante${left>1?"s":""}</button>`:nx?`<button class="btn p" data-learn="${nx.id}">Module suivant : ${esc(nx.t)} →</button>`:""}<button class="btn" data-open="${id}">Relire la fiche</button></div></div>`;
+    Z=null;return}
   $("#quizbox").innerHTML=`<div class="qbox"><p class="mut">Score</p><div class="score" style="color:var(--${p>=80?"ok":"ko"})">${Z.ok}/${n}</div><p>${p>=90?"Excellent, tu es prêt à animer.":p>=70?"Solide. Repasse tes erreurs une fois.":"Reprends les fiches des modules concernés, puis refais tes erreurs."}</p>
   ${Z.errs.length?`<h3 style="margin-top:22px">À retenir</h3><div class="rev">${Z.errs.map(q=>`<div><b>${esc(q.q)}</b><br>→ ${esc(q.o[q.a])}. <span class="mut">${esc(q.e)}</span></div>`).join("")}</div>`:""}
   <div class="qnav" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn p" data-qagain>Nouveau quiz</button>${wrongs().length?`<button class="btn" data-qerr>Refaire mes erreurs (${wrongs().length})</button>`:""}</div></div>`;
@@ -558,10 +583,13 @@ function route(){
   if(v==="scenarios"&&!$("#scs"))scList();
 }
 addEventListener("hashchange",route);
+document.querySelector('#nav a[href="#fiches"]').addEventListener("click",()=>{if(!$("#fiche-one").hidden)closeFiche()});
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  if(d.open){openFiche(d.open)}
+  if(d.learn){learn(d.learn)}
+  else if(d.relearn){location.hash="quiz";quizSetup();quizStart(d.relearn,9999);if(Z)Z.learn=d.relearn}
+  else if(d.open){openFiche(d.open)}
   else if("back" in d){closeFiche()}
   else if(d.f){fFilter=d.f;document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b===t));fiches()}
   else if(d.read){S.read[d.read]=!S.read[d.read];if(!S.read[d.read])delete S.read[d.read];save();t.textContent=S.read[d.read]?"✓ Lue":"Marquer comme lue"}
@@ -570,6 +598,7 @@ document.addEventListener("click",e=>{
   else if(d.go==="quick"){location.hash="quiz";quizSetup();quizStart("all",10)}
   else if(d.go==="errors"){location.hash="quiz";quizSetup("err");quizStart("err",9999)}
   else if(d.go==="cards"){location.hash="cartes"}
+  else if(d.go==="resume"){const m=MODS.find(x=>todo(x.id).length);if(m)learn(m.id)}
   else if("qstart" in d){quizStart($("#qs").value,+$("#qn").value)}
   else if(d.ans!==undefined){quizAns(+d.ans)}
   else if("qnext" in d){if(Z.i<Z.list.length-1){Z.i++;quizQ()}else quizEnd()}
